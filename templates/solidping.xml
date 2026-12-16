@@ -7,7 +7,7 @@
   <Privileged>false</Privileged>
   <Icon>https://raw.githubusercontent.com/fclairamb/solidping/main/res/logo_256.png</Icon>
   <WebUI>http://[IP]:[PORT:4000]/</WebUI>
-  <Overview>SolidPing monitors websites, servers and services and alerts you when something breaks. 40 check types (HTTP, TCP, DNS, SSL expiry, ICMP ping, databases, message brokers, browser and JavaScript checks), alerts by email, Slack, Discord, Telegram, ntfy, Pushover, PagerDuty and webhooks, public status pages, incidents and private agents. Single container, SQLite by default so nothing else to install. First login: admin@solidping.io / solidpass, you are asked to change the password immediately.</Overview>
+  <Overview>SolidPing monitors websites, servers and services and alerts you when something breaks. 40 check types (HTTP, TCP, DNS, SSL expiry, ICMP ping, databases, message brokers, browser and JavaScript checks), alerts by email, Slack, Discord, Telegram, ntfy, Pushover, PagerDuty and webhooks, public status pages, incidents and private agents. Single container, SQLite by default so nothing else to install. First login: admin@solidping.io, with the random password printed once in the container log (First login line); you are asked to change it. No secret to generate: the session signing key and the encryption key are created on first start.</Overview>
   <Project>https://github.com/fclairamb/solidping</Project>
   <Support>https://github.com/fclairamb/solidping/issues</Support>
   <TemplateURL>https://raw.githubusercontent.com/fclairamb/unraid-templates/main/templates/solidping.xml</TemplateURL>
@@ -15,8 +15,8 @@
   <Category>Tools:System</Category>
   <ExtraSearchTerms>uptime monitoring status page alerting ping healthcheck uptime-kuma</ExtraSearchTerms>
   <Requires>Nothing else. PostgreSQL is optional (set SP_DB_TYPE and SP_DB_URL).</Requires>
-  <Changes>Initial template.</Changes>
-  <Date>2026-09-29</Date>
+  <Changes>No JWT secret to fill in any more: SolidPing generates it and stores it encrypted with a master key kept in the appdata folder. First login password is random, read it in the container log.</Changes>
+  <Date>2026-12-16</Date>
   <License>AGPL-3.0</License>
   <Screenshot>https://raw.githubusercontent.com/fclairamb/solidping/main/deploy/casaos/solidping/screenshot-1.png</Screenshot>
   <Screenshot>https://raw.githubusercontent.com/fclairamb/solidping/main/deploy/casaos/solidping/screenshot-2.png</Screenshot>
@@ -26,5 +26,6 @@
   <Config Name="WebUI" Target="4000" Default="4000" Mode="tcp" Description="HTTP port of the web interface and API." Type="Port" Display="always" Required="true" Mask="false">4000</Config>
   <Config Name="Appdata" Target="/data" Default="/mnt/user/appdata/solidping" Mode="rw" Description="SQLite database and uploaded files." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/solidping</Config>
   <Config Name="Base URL" Target="SP_BASE_URL" Default="http://localhost:4000" Description="Public URL of this instance, used in links and notifications (for example https://status.example.com)." Type="Variable" Display="always" Required="false" Mask="false">http://localhost:4000</Config>
-  <Config Name="JWT secret" Target="SP_AUTH_JWT_SECRET" Default="" Description="Random string used to sign sessions. Set your own (openssl rand -hex 32), the built-in default is public." Type="Variable" Display="always" Required="true" Mask="true"></Config>
+  <Config Name="Generate encryption key" Target="SP_ENCRYPTION_GENERATE_KEY" Default="true" Description="Creates the master key that encrypts the stored secrets (session signing key, check and integration credentials) on first start. Leave it on." Type="Variable" Display="advanced-hide" Required="false" Mask="false">true</Config>
+  <Config Name="Encryption key file" Target="SP_ENCRYPTION_MASTER_KEY_FILE" Default="/data/encryption.key" Description="Where the master key is kept, inside the appdata folder. Back it up with the appdata: without it the stored secrets cannot be read." Type="Variable" Display="advanced-hide" Required="false" Mask="false">/data/encryption.key</Config>
 </Container>
